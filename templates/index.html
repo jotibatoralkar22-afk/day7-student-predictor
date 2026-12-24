@@ -1,0 +1,102 @@
+{% extends "base.html" %} {% block content %}
+<h1>Students</h1>
+
+<!-- Search and category filter -->
+<form class="row g-2 mb-3">
+  <div class="col-md-6">
+    <input
+      class="form-control"
+      name="q"
+      value="{{ q }}"
+      placeholder="Search name or roll number"
+    />
+  </div>
+  <div class="col-md-4">
+    <select class="form-select" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %} {% if c == cat %}
+      <option value="{{ c }}" selected>{{ c }}</option>
+      {% else %}
+      <option value="{{ c }}">{{ c }}</option>
+      {% endif %} {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-primary w-100">Search</button>
+  </div>
+</form>
+
+<div class="sheet table-responsive">
+  <table class="table align-middle">
+    <tr>
+      <th>Roll</th>
+      <th>Name</th>
+      <th>Attendance</th>
+      <th>Internal</th>
+      <th>Assignment</th>
+      <th>Hours</th>
+      <th>Previous</th>
+      <th>Prediction</th>
+      <th>Actions</th>
+    </tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.roll }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.attendance }}%</td>
+      <td>{{ r.internal }}</td>
+      <td>{{ r.assignment }}%</td>
+      <td>{{ r.study_hours }}</td>
+      <td>{{ r.previous }}</td>
+      <td>
+        <span
+          class="badge text-bg-{{ {'Pass': 'success', 'Fail': 'danger'}.get(r.prediction, 'warning') }}"
+          >{{ r.prediction }}</span
+        >
+      </td>
+      <td class="text-nowrap">
+        <a
+          class="btn btn-sm btn-outline-primary"
+          href="{{ url_for('student_form', sid=r.id) }}"
+          >Edit</a
+        >
+        <a
+          class="btn btn-sm btn-outline-secondary"
+          href="{{ url_for('chat', q='Why this result for ' ~ r.roll ~ '?') }}"
+          >Why?</a
+        >
+        <form
+          class="d-inline"
+          method="post"
+          action="{{ url_for('delete', sid=r.id) }}"
+          onsubmit="return confirm('Delete this student?');"
+        >
+          <input type="hidden" name="csrf" value="{{ session.csrf }}" />
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="9">
+        No students found. Add a student or change the search.
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<!-- Pagination keeps the search and filter -->
+<p class="mt-3">{{ total }} record(s). Page {{ page }} of {{ pages }}</p>
+<ul class="pagination flex-wrap">
+  {% for p in range(1, pages + 1) %}
+  <li class="page-item {{ 'active' if p == page else '' }}">
+    <a
+      class="page-link"
+      href="{{ url_for('index', q=q, category=cat, page=p) }}"
+      >{{ p }}</a
+    >
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

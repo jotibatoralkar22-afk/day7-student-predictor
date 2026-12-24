@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ 'Edit student' if sid else 'Add student' }}</h1>
+<form method="post" class="sheet col-lg-6">
+  <input type="hidden" name="csrf" value="{{session.csrf}}" />
+  <label class="form-label" for="roll">Roll number</label
+  ><input
+    class="form-control mb-3"
+    id="roll"
+    name="roll"
+    value="{{s['roll']}}"
+    required
+  />
+  <label class="form-label" for="name">Student name</label
+  ><input
+    class="form-control mb-3"
+    id="name"
+    name="name"
+    value="{{s['name']}}"
+    required
+  />
+  <!-- Number fields are built from FIELDS in app.py -->
+  {% for key, f in fields.items() %}
+  <label class="form-label" for="{{key}}">{{f[0]}}</label>
+  <input
+    class="form-control mb-3"
+    type="number"
+    step="any"
+    min="0"
+    max="{{f[1]}}"
+    id="{{key}}"
+    name="{{key}}"
+    value="{{s[key]}}"
+    required
+  />
+  {% endfor %}
+  <button class="btn btn-primary">Save and predict</button>
+</form>
+{% endblock %}

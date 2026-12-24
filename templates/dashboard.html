@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<h1>Dashboard</h1>
+<div class="sheet">
+  <p>Total students: <strong>{{total}}</strong></p>
+  {% for c in categories %} {% set n = counts.get(c, 0) %}{% set pct = (n /
+  total * 100) if total else 0 %}
+  <div class="d-flex justify-content-between">
+    <span>{{c}}</span><span>{{n}} ({{pct|round(1)}}%)</span>
+  </div>
+  <div class="progress mb-3">
+    <div
+      class="progress-bar bg-{{ ['success','warning','danger'][loop.index0] }}"
+      style="width:{{pct}}%"
+    ></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

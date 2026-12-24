@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block content %}
+<h1>Chatbot</h1>
+<div class="sheet col-lg-8">
+  <div
+    id="log"
+    style="height: 320px; overflow: auto; white-space: pre-wrap"
+    aria-live="polite"
+  ></div>
+  <form id="f" class="input-group mt-2">
+    <input
+      id="m"
+      class="form-control"
+      value="{{q}}"
+      placeholder="How can I improve my attendance?"
+      maxlength="300"
+      required
+    /><button class="btn btn-primary">Ask</button>
+  </form>
+</div>
+<script>
+  const log = document.getElementById('log'), input = document.getElementById('m');
+  // Add one message to the chat window
+  function add(who, text){
+    const p = document.createElement('p');
+    p.textContent = who + ': ' + text;
+    log.append(p);
+    log.scrollTop = log.scrollHeight;
+  }
+  // Send the question to Flask without reloading the page
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const message = input.value; add('You', message); input.value = '';
+    try {
+      const r = await fetch('/chat/ask', {method:'POST', headers:{'X-CSRF':{{session.csrf|tojson}}}, body:new URLSearchParams({message})});
+      if (!r.ok) throw new Error();
+      add('Bot', (await r.json()).answer);
+    } catch { add('Bot', 'Could not get an answer. Reload the page and try again.'); }
+  };
+</script>
+{% endblock %}
